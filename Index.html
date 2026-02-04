@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST Class 9 Exam Quiz</title>
+    <meta name="theme-color" content="#1a73e8">
+    <link rel="manifest" href="data:application/manifest+json,{"name":"SST Quiz","short_name":"SSTQuiz","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#1a73e8"}">
+    
+    <style>
+        :root { --primary: #1a73e8; --success: #28a745; --danger: #dc3545; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: white; width: 95%; max-width: 600px; padding: 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        .header h1 { font-size: 1.5rem; color: var(--primary); margin: 0; }
+        .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 15px; color: #555; }
+        .question { font-size: 1.2rem; margin-bottom: 15px; line-height: 1.4; color: #333; }
+        .options { display: grid; gap: 10px; }
+        .option { padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: all 0.2s; background: #fff; }
+        .option:hover { border-color: var(--primary); background: #f8fbff; }
+        .option.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option.wrong { background: #f8d7da; border-color: var(--danger); color: #721c24; }
+        .btn-next { width: 100%; margin-top: 20px; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; display: none; }
+        .result-screen { text-align: center; display: none; }
+        .result-screen h2 { font-size: 2rem; margin-bottom: 10px; }
+        .btn-restart { padding: 10px 20px; background: #333; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-container">
+    <div id="quiz-ui">
+        <div class="header">
+            <h1>कक्षा 9वीं सामाजिक विज्ञान Quiz</h1>
+        </div>
+        <div class="stats">
+            <span>प्रश्न: <span id="current-idx">1</span>/30</span>
+            <span>स्कोर: <span id="score">0</span></span>
+        </div>
+        <div class="question" id="q-text">प्रश्न यहाँ लोड हो रहा है...</div>
+        <div class="options" id="options-box"></div>
+        <button class="btn-next" id="next-btn" onclick="nextQuestion()">अगला प्रश्न</button>
+    </div>
+
+    <div class="result-screen" id="result-ui">
+        <h2>आपका स्कोर</h2>
+        <div style="font-size: 3rem; font-weight: bold; margin: 20px 0;" id="final-score">0</div>
+        <p id="feedback"></p>
+        <button class="btn-restart" onclick="location.reload()">फिर से प्रयास करें</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "भारतीय मानसून को प्रभावित करने वाला मुख्य कारक?", a: ["तिब्बत का पठार", "सहारा मरुस्थल", "भूकंप", "सुनामी"], c: 0 },
+        { q: "लोकतंत्र की परिभाषा 'जनता का शासन' किसने दी?", a: ["गांधीजी", "नेहरू", "अब्राहम लिंकन", "हिटलर"], c: 2 },
+        { q: "संविधान के किस भाग में मौलिक अधिकार हैं?", a: ["भाग 1", "भाग 2", "भाग 3", "भाग 4"], c: 2 },
+        { q: "अकाल का मुख्य कारण क्या है?", a: ["भारी वर्षा", "वर्षा की कमी", "पेड़ लगाना", "स्वच्छता"], c: 1 },
+        { q: "भारत में वोट देने की न्यूनतम आयु क्या है?", a: ["21 वर्ष", "18 वर्ष", "25 वर्ष", "16 वर्ष"], c: 1 },
+        { q: "डॉ. अंबेडकर ने किस अधिकार को 'आत्मा' कहा?", a: ["समानता", "स्वतंत्रता", "संवैधानिक उपचार", "धर्म"], c: 2 },
+        { q: "वर्तमान में कितने मौलिक अधिकार हैं?", a: ["7", "6", "10", "11"], c: 1 },
+        { q: "सर्दियों में उत्तर भारत में वर्षा का कारण?", a: ["लू", "पश्चिमी विक्षोभ", "चक्रवात", "मानसून"], c: 1 },
+        { q: "एल-नीनो का संबंध किस महासागर से है?", a: ["हिंद", "प्रशांत", "अटलांटिक", "आर्कटिक"], c: 1 },
+        { q: "लोकतंत्र में अंतिम शक्ति किसके पास है?", a: ["राजा", "सेना", "जनता", "न्यायालय"], c: 2 },
+        { q: "संविधान सभा के अध्यक्ष कौन थे?", a: ["अंबेडकर", "राजेंद्र प्रसाद", "पटेल", "नेहरू"], c: 1 },
+        { q: "संपत्ति के अधिकार को कब हटाया गया?", a: ["1978", "1950", "1990", "2000"], c: 0 },
+        { q: "मानसून सबसे पहले कहाँ पहुँचता है?", a: ["दिल्ली", "केरल", "मुंबई", "असम"], c: 1 },
+        { q: "आईटीसीजेड (ITCZ) क्या है?", a: ["वायुदाब क्षेत्र", "पर्वत", "नदी", "शहर"], c: 0 },
+        { q: "काल बैसाखी का संबंध किस राज्य से है?", a: ["पंजाब", "बंगाल", "केरल", "बिहार"], c: 1 },
+        { q: "लू किस मौसम में चलती है?", a: ["सर्दी", "गर्मी", "बारिश", "बसंत"], c: 1 },
+        { q: "संविधान दिवस कब मनाया जाता है?", a: ["15 अगस्त", "26 जनवरी", "26 नवंबर", "2 अक्टूबर"], c: 2 },
+        { q: "अस्पृश्यता (छुआछूत) का अंत किस अनुच्छेद में है?", a: ["अनु. 14", "अनु. 17", "अनु. 21", "अनु. 32"], c: 1 },
+        { q: "लोकसभा चुनाव लड़ने की न्यूनतम आयु?", a: ["18", "21", "25", "30"], c: 2 },
+        { q: "संसदीय शासन का प्रमुख कौन होता है?", a: ["राष्ट्रपति", "राज्यपाल", "प्रधानमंत्री", "स्पीकर"], c: 2 },
+        { q: "ला-नीना से भारत में वर्षा पर क्या असर होता है?", a: ["घटती है", "बढ़ती है", "नहीं होती", "बर्फ गिरती है"], c: 1 },
+        { q: "शिक्षा का अधिकार कैसा अधिकार है?", a: ["कानूनी", "मौलिक", "धार्मिक", "विदेशी"], c: 1 },
+        { q: "तिब्बत का पठार गर्म होने पर क्या बनता है?", a: ["उच्च दाब", "निम्न दाब", "चक्रवात", "तूफान"], c: 1 },
+        { q: "भारत का संविधान कब लागू हुआ?", a: ["1947", "1949", "1950", "1952"], c: 2 },
+        { q: "शोषण के विरुद्ध अधिकार में क्या शामिल है?", a: ["धर्म", "बाल श्रम रोक", "प्रेस", "वोट"], c: 1 },
+        { q: "भूमध्य सागर से आने वाले चक्रवात क्या लाते हैं?", a: ["धूल", "सर्दियों की वर्षा", "गर्मी", "सूखा"], c: 1 },
+        { q: "इनमें से कौन सा मौलिक अधिकार नहीं है?", a: ["समानता", "संपत्ति", "स्वतंत्रता", "धर्म"], c: 1 },
+        { q: "मानसून की वापसी कब शुरू होती है?", a: ["जून", "सितंबर", "दिसंबर", "मार्च"], c: 1 },
+        { q: "लोकतंत्र में कानून के सामने सब क्या हैं?", a: ["ऊँचे", "नीचे", "समान", "अलग"], c: 2 },
+        { q: "अकाल में सबसे ज्यादा प्रभावित कौन होता है?", a: ["अमीर", "गरीब/किसान", "नौकरीपेशा", "नेता"], c: 1 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const qData = questions[currentQ];
+        document.getElementById("q-text").innerText = qData.q;
+        document.getElementById("current-idx").innerText = currentQ + 1;
+        const optBox = document.getElementById("options-box");
+        optBox.innerHTML = "";
+        
+        qData.a.forEach((opt, i) => {
+            const btn = document.createElement("div");
+            btn.className = "option";
+            btn.innerText = opt;
+            btn.onclick = () => checkAns(i, btn);
+            optBox.appendChild(btn);
+        });
+        document.getElementById("next-btn").style.display = "none";
+    }
+
+    function checkAns(idx, btn) {
+        const correct = questions[currentQ].c;
+        const allOpts = document.getElementsByClassName("option");
+        
+        if(idx === correct) {
+            btn.classList.add("correct");
+            score++;
+            document.getElementById("score").innerText = score;
+        } else {
+            btn.classList.add("wrong");
+            allOpts[correct].classList.add("correct");
+        }
+        
+        for(let opt of allOpts) opt.style.pointerEvents = "none";
+        document.getElementById("next-btn").style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if(currentQ < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-ui").style.display = "none";
+        document.getElementById("result-ui").style.display = "block";
+        document.getElementById("final-score").innerText = score + "/" + questions.length;
+        document.getElementById("feedback").innerText = score > 20 ? "शानदार तैयारी!" : "थोड़ी और मेहनत की ज़रूरत है।";
+    }
+
+    loadQuestion();
+</script>
+</body>
+</html>
